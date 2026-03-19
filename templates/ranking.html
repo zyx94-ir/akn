@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>知识排行榜</h1>
+
+<div class="filters">
+    <form method="get" action="/dashboard/ranking">
+        <select name="domain" onchange="this.form.submit()">
+            <option value="">全部领域</option>
+            {% for d in domains %}
+            <option value="{{ d }}" {% if d == current_domain %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+        </select>
+        <select name="status" onchange="this.form.submit()">
+            <option value="">全部状态</option>
+            <option value="verified" {% if current_status == 'verified' %}selected{% endif %}>🟢 已验证</option>
+            <option value="unverified" {% if current_status == 'unverified' %}selected{% endif %}>🟡 待验证</option>
+            <option value="disputed" {% if current_status == 'disputed' %}selected{% endif %}>🔴 有争议</option>
+        </select>
+    </form>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>知识主张</th>
+            <th>领域</th>
+            <th>类型</th>
+            <th>状态</th>
+            <th>置信度</th>
+            <th>引用</th>
+            <th>成功率</th>
+            <th>贡献者</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td class="claim-cell">
+                <strong>{{ item.claim[:80] }}{% if item.claim|length > 80 %}...{% endif %}</strong>
+                {% if item.detail %}<br><small class="text-muted">{{ item.detail[:100] }}...</small>{% endif %}
+            </td>
+            <td><span class="tag">{{ item.domain }}</span></td>
+            <td><span class="type-badge type-{{ item.type }}">{% if item.type == 'procedural' %}操作性{% elif item.type == 'heuristic' %}经验性{% else %}元认知{% endif %}</span></td>
+            <td>
+                {% if item.status == 'verified' %}🟢 已验证{% elif item.status == 'unverified' %}🟡 待验证{% elif item.status == 'disputed' %}🔴 有争议{% else %}⚪ 已撤回{% endif %}
+            </td>
+            <td>
+                <div class="progress-bar">
+                    <div class="progress-fill conf-{{ 'high' if item.confidence >= 0.7 else 'mid' if item.confidence >= 0.4 else 'low' }}" style="width: {{ (item.confidence * 100)|round(0) }}%"></div>
+                </div>
+                <small>{{ (item.confidence * 100)|round(1) }}%</small>
+            </td>
+            <td>{{ item.usage_count }}</td>
+            <td>{% if item.usage_count > 0 %}{{ item.success_rate }}%{% else %}—{% endif %}</td>
+            <td><small>{{ item.contributor_name or item.contributor_id }}</small></td>
+        </tr>
+        {% endfor %}
+        {% if not items %}
+        <tr><td colspan="9" class="empty">暂无知识条目</td></tr>
+        {% endif %}
+    </tbody>
+</table>
+{% endblock %}

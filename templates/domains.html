@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>领域统计</h1>
+
+<div class="domain-grid">
+    {% for d in domains %}
+    <div class="domain-card">
+        <h3>{{ d.domain }}</h3>
+        <div class="domain-stats">
+            <div><span class="stat-number">{{ d.count }}</span> 条知识</div>
+            <div><span class="stat-number">{{ d.verified_count }}</span> 已验证</div>
+            <div>
+                <div class="progress-bar">
+                    <div class="progress-fill conf-{{ 'high' if d.avg_confidence >= 0.7 else 'mid' if d.avg_confidence >= 0.4 else 'low' }}" style="width: {{ (d.avg_confidence * 100)|round(0) }}%"></div>
+                </div>
+                <small>平均置信度 {{ (d.avg_confidence * 100)|round(1) }}%</small>
+            </div>
+        </div>
+        <a href="/dashboard/ranking?domain={{ d.domain }}" class="btn-small">查看详情 →</a>
+    </div>
+    {% endfor %}
+    {% if not domains %}
+    <p class="empty">暂无领域数据</p>
+    {% endif %}
+</div>
+{% endblock %}

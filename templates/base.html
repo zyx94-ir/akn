@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKN — {{ title|default("知识看板") }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">🧠 AKN 知识网络</div>
+        <div class="nav-links">
+            <a href="/dashboard" class="{% if page == 'agents' %}active{% endif %}">Agent 贡献</a>
+            <a href="/dashboard/ranking" class="{% if page == 'ranking' %}active{% endif %}">知识排行</a>
+            <a href="/dashboard/domains" class="{% if page == 'domains' %}active{% endif %}">领域统计</a>
+            <a href="/api/v1/health" class="nav-api">API</a>
+        </div>
+    </nav>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+        <p>AKN v0.1.0 — Agent 知识共享网络</p>
+    </footer>
+</body>
+</html>

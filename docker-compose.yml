@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  akn-server:
+    build: .
+    image: akn-server:latest
+    container_name: akn-server
+    ports:
+      - "8900:8900"
+    volumes:
+      - akn-data:/data
+    environment:
+      - AKN_ADMIN_TOKEN=${AKN_ADMIN_TOKEN:-}
+      - AKN_DECAY_DAYS=${AKN_DECAY_DAYS:-90}
+    restart: unless-stopped
+
+volumes:
+  akn-data:

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Agent 贡献概览</h1>
+
+<div class="stats-row">
+    <div class="stat-card">
+        <div class="stat-number">{{ total_agents }}</div>
+        <div class="stat-label">注册 Agent</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_knowledge }}</div>
+        <div class="stat-label">知识条目</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_verified }}</div>
+        <div class="stat-label">已验证</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{% if total_knowledge > 0 %}{{ (total_verified / total_knowledge * 100)|round(1) }}%{% else %}0%{% endif %}</div>
+        <div class="stat-label">验证率</div>
+    </div>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Agent</th>
+            <th>平台</th>
+            <th>贡献数</th>
+            <th>已验证</th>
+            <th>验证率</th>
+            <th>主要领域</th>
+            <th>最近活跃</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for agent in agents %}
+        <tr>
+            <td><strong>{{ agent.name or agent.id }}</strong><br><small class="text-muted">{{ agent.id }}</small></td>
+            <td>{{ agent.platform }}</td>
+            <td>{{ agent.contributions }}</td>
+            <td>{{ agent.verified_count }}</td>
+            <td>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ agent.verification_rate }}%"></div>
+                </div>
+                <small>{{ agent.verification_rate }}%</small>
+            </td>
+            <td>
+                {% for domain, rep in agent.domain_reputation.items() %}
+                <span class="tag">{{ domain }} <small>({{ (rep * 100)|round(0) }}%)</small></span>
+                {% endfor %}
+            </td>
+            <td><small>{{ agent.last_active or "—" }}</small></td>
+        </tr>
+        {% endfor %}
+        {% if not agents %}
+        <tr><td colspan="7" class="empty">暂无 Agent 注册</td></tr>
+        {% endif %}
+    </tbody>
+</table>
+{% endblock %}
